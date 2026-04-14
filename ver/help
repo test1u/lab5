@@ -1,0 +1,36 @@
+
+Prelude:
+sudo hostnamectl set-hostname owner2
+exec bash
+
+docker swarm init --advertise-addr <Manager_ВМ_ip>
+docker swarm join --token...
+
+V1:
+main.cpp
+docker build -t saulcodingman/lab4-cpp:v1 .
+docker run -d -p 3030:3030 --name debug_v1 saulcodingman/lab4-cpp:v1
+curl http://localhost:3030/time
+docker rm -f debug_v1
+docker push saulcodingman/lab4-cpp:v1
+
+Swarm4:
+docker stack deploy -c docker-compose.yml lab_stack
+docker service ps lab_stack_web
+curl http://<WORKER_ip>:3030/time
+
+V2:
+main.cpp
+docker build -t saulcodingman/lab4-cpp:v2 .
+docker run -d -p 3030:3030 --name debug_v2 saulcodingman/lab4-cpp:v2
+curl http://localhost:3030/metrics
+docker rm -f debug_v2
+docker push saulcodingman/lab4-cpp:v2
+
+Swarm8:
+docker service update --image saulcodingman/lab4-cpp:v2 --replicas 8 lab_stack_web
+docker service ps lab_stack_web
+curl http://<WORKER_ip>:3030/time
+
+docker service rollback lab_stack_web
+docker service ps lab_stack_web

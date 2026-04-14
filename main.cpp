@@ -1,12 +1,18 @@
-#include <ctime>
+#include "crow.h"
+#include <chrono>
 
 int main() 
 {
-    crow::SimpleApp app;
+    crow::SimpleApp app; 
+
     CROW_ROUTE(app, "/time")([](){
-        crow::json::wvalue x;
-        x["time"] = std::time(nullptr);
-        return x;
+        auto now = std::chrono::system_clock::now();
+        auto unix_time = std::chrono::duration_cast<std::chrono::seconds>(now.time_since_epoch()).count();
+
+        response["time"] = unix_time;
+        return response;
     });
+
     app.port(3030).multithreaded().run();
 }
+

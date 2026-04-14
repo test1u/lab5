@@ -1,0 +1,8 @@
+version: '3.8'
+services:
+  web:
+    image: saulcodingman/lab4-cpp:v1
+    ports:
+      - "3030:3030"
+    deploy:
+      replicas: 4
