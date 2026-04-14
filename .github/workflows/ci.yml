@@ -1,0 +1,17 @@
+name: C++ CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: self-hosted
+    steps:
+    - uses: actions/checkout@v3
+    - name: Build
+      run: |
+
+        g++ main.cpp -o server -lpthread
+    - name: Test
+      run: python3 test_app.py
