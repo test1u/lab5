@@ -1,17 +1,38 @@
-name: C++ CI
+name: Docker CI
 
 on:
   push:
+    branches: [ main, dev ]
   pull_request:
+    branches: [ dev ]
 
 jobs:
   build-and-test:
     runs-on: self-hosted
     steps:
-    - uses: actions/checkout@v3
-    - name: Build
-      run: |
+      - name: Checkout code
+        uses: actions/checkout@v3
 
-        g++ main.cpp -o server -lpthread
-    - name: Test
-      run: python3 test_app.py
+      - name: Build Docker Image
+        run: |
+
+          docker build -t lab5-app:test .
+
+      - name: Run Container
+        run: |
+
+          docker rm -f test-container || true
+          docker run -d -p 3030:3030 --name test-container lab5-app:test
+
+      - name: Run Tests
+        run: |
+
+          sleep 5
+
+          python3 test_app.py
+
+      - name: Cleanup
+        if: always()
+        run: |
+          docker stop test-container
+          docker rm test-container
